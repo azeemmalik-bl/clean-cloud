@@ -1,0 +1,43 @@
+/* src/components/Header.css */
+
+/* prettier nav links */
+.navbar-nav .nav-link,
+.navbar-nav .dropdown-toggle {
+  color: white !important;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  padding: 0 15px;
+  text-decoration: none !important;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .dropdown-toggle:hover {
+  color: #dcdcdc !important; /* light grey hover for top links */
+}
+
+/* show dropdown on hover */
+.nav-item.dropdown:hover .dropdown-menu {
+  display: block;
+  margin-top: 0;
+}
+
+/* dropdown styling */
+.dropdown-menu {
+  background-color: #003A96;   /* match header background */
+  border: none;
+  padding: 0;
+}
+
+.dropdown-menu .dropdown-item {
+  color: white !important;     /* white text */
+  font-size: 15px;
+  font-weight: 400;
+  padding: 10px 20px;
+}
+
+.dropdown-menu .dropdown-item:hover {
+  background-color: #003A96;   /* keep same background */
+  color: #bfbfbf !important;   /* grey text on hover */
+}
