@@ -4,68 +4,88 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 function BookingApp() {
   useEffect(() => {
-    // Inject CleanCloud JS + CSS
-    const script = document.createElement("script");
-    script.src = "https://cleancloudapp.com/webapp/public/webapp/cleancloud.js";
-    script.onload = () => {
-      if (window.CleanCloudWebApp) {
-        window.CleanCloudWebApp("#myStoreContainer", 26245, {
-          width: "100vw",
-          height: "100vh",
-        });
-        console.log("✅ CleanCloud initialized");
-      }
-    };
-    document.body.appendChild(script);
+    // Force page background white
+    document.body.style.backgroundColor = "#ffffff";
 
-    // Keep checking every 500ms until iframe is injected
-    const checkIframe = setInterval(() => {
-      const iframe = document.querySelector("#myStoreContainer iframe");
-      if (iframe) {
-        iframe.style.backgroundColor = "#ffffff";
-        iframe.setAttribute("allowTransparency", "true");
-        iframe.style.border = "0";
-        console.log("✅ iframe found and styled");
-
-        try {
-          const doc = iframe.contentDocument || iframe.contentWindow.document;
-          if (doc && doc.body) {
-            doc.body.style.backgroundColor = "#ffffff";
-            console.log("✅ iframe inner doc updated");
-          }
-        } catch {
-          console.log("⚠️ cross-origin, cannot modify iframe inner doc");
-        }
-
-        clearInterval(checkIframe); // stop once it’s ready
-      }
-    }, 500);
-
+    // --- Inject CleanCloud CSS ---
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = "https://cleancloudapp.com/webapp/public/webapp/cleancloud.css";
     document.head.appendChild(link);
 
-    // Run UTM tracker
-    const params = new URL(document.location.toString()).searchParams;
+    // --- Capture UTMs ---
+    const params = new URLSearchParams(window.location.search);
+    let utm = {
+      utm_source: params.get("utm_source") || "",
+      utm_medium: params.get("utm_medium") || "",
+      utm_campaign: params.get("utm_campaign") || "",
+      utm_term: params.get("utm_term") || "",
+    };
+
     if (
-      ["utm_source", "utm_term", "utm_campaign", "utm_medium"].some((m) =>
-        params.has(m)
-      )
+      utm.utm_source ||
+      utm.utm_medium ||
+      utm.utm_campaign ||
+      utm.utm_term
     ) {
-      localStorage.setItem(
-        "_cc_utm",
-        JSON.stringify({
-          source: params.get("utm_source"),
-          term: params.get("utm_term"),
-          medium: params.get("utm_medium"),
-          campaign: params.get("utm_campaign"),
-        })
-      );
-      console.log("📊 UTM stored in localStorage");
+      localStorage.setItem("_cc_utm", JSON.stringify(utm));
+      console.log("📊 UTM stored in localStorage", utm);
     }
 
-    return () => clearInterval(checkIframe); // cleanup
+    // --- Inject CleanCloud JS ---
+    const script = document.createElement("script");
+    script.src = "https://cleancloudapp.com/webapp/public/webapp/cleancloud.js";
+    script.onload = () => {
+      if (window.CleanCloudWebApp) {
+        // 🚀 Initialize with theme options
+        window.CleanCloudWebApp("#myStoreContainer", 26245, {
+          width: "100vw",
+          height: "100vh",
+          welcomeMessage: true,
+          enableAppStoreBadges: true,
+          showAppStoreBadgesOnDesktop: true,
+          googlePlayURL:
+            "https://play.google.com/store/apps/details?id=com.cleancloudapp.cleancloud",
+          appStoreURL:
+            "https://apps.apple.com/us/app/cleancloud/id1031182499",
+          theme: {
+            border: { visible: false },
+            color: "#00AEFC", // Suddrop blue
+            contrast: "#ffffff",
+            darker: "#0099dc",
+            button: {
+              color: "#00AEFC",
+              darker: "#0099dc",
+              disabled: "#D5ECF7",
+              text: "#ffffff",
+            },
+            order: {
+              create: { color: "#5BC46C", darker: "#3eae50" },
+              selection: {
+                color: "#5BC46C",
+                text: "#ffffff",
+                darker: "#3eae50",
+              },
+              status: { progress: "#00AEFC", done: "#5BC46C" },
+            },
+            auth: {
+              color: "#ffffff",
+              backgroundColor: "#FFFFFF",
+              logo: "default",
+            },
+            loader: { color: "#ffffff", backgroundColor: "#FFFFFF" },
+          },
+        });
+        console.log("✅ CleanCloud initialized with theme");
+      }
+    };
+    document.body.appendChild(script);
+
+    return () => {
+      // Cleanup: remove script + link if needed
+      document.body.removeChild(script);
+      document.head.removeChild(link);
+    };
   }, []);
 
   return (
@@ -76,7 +96,7 @@ function BookingApp() {
         height: "100vh",
         margin: 0,
         padding: 0,
-        backgroundColor: "#ffffff",
+        backgroundColor: "#ffffff", // force container white
       }}
     />
   );
